@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard | RishtaConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <style>
+        :root {
+            --rc-pink: #a20d65;
+            --rc-purple: #7136a3;
+            --rc-ink: #29243b;
+            --rc-muted: #82798e;
+        }
+        body { background: #f8f5fa; color: var(--rc-ink); }
+        .navbar { background: #fff; box-shadow: 0 2px 14px rgba(40, 20, 60, .06); }
+        .brand { color: var(--rc-pink); font-size: 1.35rem; font-weight: 800; }
+        .brand:hover { color: var(--rc-purple); }
+        .dashboard-card {
+            background: #fff;
+            border: 0;
+            border-radius: 18px;
+            box-shadow: 0 5px 25px rgba(40, 20, 60, .06);
+        }
+        .welcome-panel {
+            color: #fff;
+            background: linear-gradient(120deg, var(--rc-pink), var(--rc-purple));
+            border-radius: 18px;
+        }
+        .profile-image {
+            width: 124px;
+            height: 124px;
+            object-fit: cover;
+            border: 4px solid #fff;
+            border-radius: 50%;
+            box-shadow: 0 4px 16px rgba(40, 20, 60, .18);
+        }
+        .detail-label { color: var(--rc-muted); font-size: .85rem; }
+        .detail-value { font-weight: 650; overflow-wrap: anywhere; }
+        .section-title { color: var(--rc-pink); font-weight: 750; }
+        .btn-brand { color: #fff; background: var(--rc-pink); border-color: var(--rc-pink); }
+        .btn-brand:hover { color: #fff; background: #79094b; border-color: #79094b; }
+        .btn-outline-brand { color: var(--rc-pink); border-color: var(--rc-pink); }
+        .btn-outline-brand:hover { color: #fff; background: var(--rc-pink); }
+        .nav-link { color: #554b62; font-weight: 550; }
+        .nav-link:hover, .nav-link.active { color: var(--rc-pink); }
+        .progress { height: .7rem; background: #f0e8f4; }
+        .progress-bar { background: linear-gradient(90deg, var(--rc-pink), var(--rc-purple)); }
+        .coming-soon { color: #887e91; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+        <a class="navbar-brand brand" href="{% url 'core:home' %}">♡ RishtaConnect</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#dashboardNavigation" aria-controls="dashboardNavigation"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="dashboardNavigation">
+            <ul class="navbar-nav ms-lg-4 me-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="{% url 'dashboard:home' %}">
+                        Dashboard
+                    </a>
+                </li>
+                {% if profile %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'profiles:my_profile' %}">My Profile</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'profiles:edit' %}">Edit Profile</a>
+                    </li>
+                {% endif %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'matchmaking:browse' %}">Browse Matches</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'matchmaking:sent_interests' %}">Sent Interests</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'matchmaking:received_interests' %}">Received Interests</a>
+                </li>
+            </ul>
+            <form method="post" action="{% url 'accounts:logout' %}" class="mt-2 mt-lg-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-brand btn-sm px-3">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4 py-lg-5">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                 role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"
+                        aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <section class="welcome-panel p-4 p-md-5 mb-4">
+        <div class="row align-items-center g-3">
+            <div class="col">
+                <p class="text-white-50 text-uppercase small fw-semibold mb-2">Your personal space</p>
+                <h1 class="h2 fw-bold mb-2">Welcome, {{ request.user.username }}!</h1>
+                <p class="mb-0">Manage your matrimonial profile and take the next step toward a meaningful connection.</p>
+            </div>
+            {% if not profile %}
+                <div class="col-12 col-md-auto">
+                    <a href="{% url 'profiles:create' %}" class="btn btn-light btn-lg fw-semibold">
+                        Create Your Profile
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            {% if profile %}
+                <section class="dashboard-card p-4 p-md-5 mb-4">
+                    <div class="row align-items-center g-4">
+                        <div class="col-auto">
+                            {% if profile.profile_picture %}
+                                <img src="{{ profile.profile_picture.url }}"
+                                     alt="{{ profile.user.username }}'s profile picture"
+                                     class="profile-image">
+                            {% endif %}
+                        </div>
+                        <div class="col">
+                            <span class="badge rounded-pill {% if profile_is_complete %}text-bg-success{% else %}text-bg-warning{% endif %} mb-2">
+                                {% if profile_is_complete %}Profile Completed{% else %}Profile Incomplete{% endif %}
+                            </span>
+                            <h2 class="h3 fw-bold mb-1">{{ profile.user.username }}</h2>
+                            <p class="text-secondary mb-0">{{ profile.city }}{% if profile.city and profile.country %}, {% endif %}{{ profile.country }}</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold">Profile completion</span>
+                            <span class="small fw-semibold">{{ profile_completion }}%</span>
+                        </div>
+                        <div class="progress" role="progressbar"
+                             aria-label="Profile completion"
+                             aria-valuenow="{{ profile_completion }}" aria-valuemin="0"
+                             aria-valuemax="100">
+                            <div class="progress-bar" style="width: {{ profile_completion }}%"></div>
+                        </div>
+                        {% if not profile_is_complete %}
+                            <p class="small text-secondary mt-2 mb-0">
+                                Complete all required details to finish setting up your profile.
+                            </p>
+                        {% endif %}
+                    </div>
+
+                    <hr class="my-4">
+                    <h3 class="h5 section-title mb-3">Education &amp; Career</h3>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <div class="detail-label">Education</div>
+                            <div class="detail-value">{{ profile.education|default:"Not provided" }}</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="detail-label">Occupation</div>
+                            <div class="detail-value">{{ profile.occupation|default:"Not provided" }}</div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
+                        <a href="{% url 'profiles:my_profile' %}" class="btn btn-brand px-4">
+                            View My Profile
+                        </a>
+                        <a href="{% url 'profiles:edit' %}" class="btn btn-outline-brand px-4">
+                            Edit Profile
+                        </a>
+                    </div>
+                </section>
+            {% else %}
+                <section class="dashboard-card p-4 p-md-5 mb-4">
+                    <span class="badge rounded-pill text-bg-warning mb-3">Profile Incomplete</span>
+                    <h2 class="h4 fw-bold">Your matrimonial profile is not set up yet</h2>
+                    <p class="text-secondary mb-4">
+                        Add your profile picture, location, education and other required details so your profile is ready for future matching.
+                    </p>
+                    <a href="{% url 'profiles:create' %}" class="btn btn-brand btn-lg px-4">
+                        Create Your Profile
+                    </a>
+                </section>
+            {% endif %}
+
+            <section class="dashboard-card p-4">
+                <h2 class="h5 section-title mb-3">Matching</h2>
+                <p class="text-secondary mb-3">
+                    Browse public profiles and manage your sent and received interest requests.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-outline-brand" href="{% url 'matchmaking:browse' %}">
+                        Browse Matches
+                    </a>
+                    <a class="btn btn-outline-brand" href="{% url 'matchmaking:sent_interests' %}">
+                        Sent Interests
+                    </a>
+                    <a class="btn btn-outline-brand" href="{% url 'matchmaking:received_interests' %}">
+                        Received Interests
+                    </a>
+                </div>
+            </section>
+        </div>
+
+        <aside class="col-lg-4">
+            <section class="dashboard-card p-4">
+                <h2 class="h5 section-title mb-3">Account Information</h2>
+                <div class="mb-3">
+                    <div class="detail-label">Username</div>
+                    <div class="detail-value">{{ request.user.username }}</div>
+                </div>
+                <div class="mb-3">
+                    <div class="detail-label">Account status</div>
+                    <div class="detail-value">
+                        {% if request.user.is_active %}Active{% else %}Inactive{% endif %}
+                    </div>
+                </div>
+                <div>
+                    <div class="detail-label">Member since</div>
+                    <div class="detail-value">{{ request.user.created_at|date:"d M Y" }}</div>
+                </div>
+            </section>
+            <section class="dashboard-card p-4 mt-4">
+                <h2 class="h6 fw-bold mb-2">Account Settings</h2>
+                <p class="small text-secondary mb-0">
+                    Account settings are not available yet. Your account information is kept private.
+                </p>
+            </section>
+        </aside>
+    </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

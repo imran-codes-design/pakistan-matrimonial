@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Browse Matches | RishtaConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <style>
+        :root {
+            --rc-pink: #a20d65;
+            --rc-purple: #7136a3;
+            --rc-ink: #29243b;
+            --rc-muted: #82798e;
+        }
+        body { background: #f8f5fa; color: var(--rc-ink); }
+        .navbar { background: #fff; box-shadow: 0 2px 14px rgba(40, 20, 60, .06); }
+        .brand { color: var(--rc-pink); font-size: 1.35rem; font-weight: 800; }
+        .brand:hover { color: var(--rc-purple); }
+        .nav-link { color: #554b62; font-weight: 550; }
+        .nav-link:hover, .nav-link.active { color: var(--rc-pink); }
+        .page-heading {
+            color: #fff;
+            background: linear-gradient(120deg, var(--rc-pink), var(--rc-purple));
+            border-radius: 18px;
+        }
+        .match-card {
+            height: 100%;
+            overflow: hidden;
+            background: #fff;
+            border: 0;
+            border-radius: 18px;
+            box-shadow: 0 5px 25px rgba(40, 20, 60, .07);
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+        .match-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(40, 20, 60, .12);
+        }
+        .profile-photo {
+            display: flex;
+            height: 230px;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: linear-gradient(135deg, #f8e9f1, #eee5f6);
+        }
+        .profile-image { width: 100%; height: 100%; object-fit: cover; }
+        .profile-placeholder {
+            display: flex;
+            width: 112px;
+            height: 112px;
+            align-items: center;
+            justify-content: center;
+            border: 5px solid #fff;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--rc-pink), var(--rc-purple));
+            color: #fff;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+        .section-title { color: var(--rc-pink); font-weight: 750; }
+        .detail-label { color: var(--rc-muted); font-size: .8rem; }
+        .detail-value { font-size: .95rem; font-weight: 650; overflow-wrap: anywhere; }
+        .badge-soft { color: var(--rc-pink); background: #f8e9f1; }
+        .empty-state {
+            border: 1px dashed #d9c9e2;
+            border-radius: 18px;
+            background: #fff;
+        }
+        .filter-panel {
+            border: 0;
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 5px 25px rgba(40, 20, 60, .06);
+        }
+        .form-label { color: #554b62; font-size: .9rem; font-weight: 650; }
+        .page-link { color: var(--rc-pink); }
+        .page-item.active .page-link {
+            color: #fff;
+            background: var(--rc-pink);
+            border-color: var(--rc-pink);
+        }
+        .btn-brand { color: #fff; background: var(--rc-pink); border-color: var(--rc-pink); }
+        .btn-brand:hover { color: #fff; background: #79094b; border-color: #79094b; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+        <a class="navbar-brand brand" href="{% url 'core:home' %}">♡ RishtaConnect</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#matchNavigation" aria-controls="matchNavigation"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="matchNavigation">
+            <ul class="navbar-nav ms-lg-4 me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'dashboard:home' %}">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'profiles:my_profile' %}">My Profile</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="{% url 'matchmaking:browse' %}">
+                        Browse Matches
+                    </a>
+                </li>
+            </ul>
+            <form method="post" action="{% url 'accounts:logout' %}" class="mt-2 mt-lg-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-secondary btn-sm px-3">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4 py-lg-5">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                 role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"
+                        aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <header class="page-heading p-4 p-md-5 mb-4">
+        <p class="text-white-50 text-uppercase small fw-semibold mb-2">Discover connections</p>
+        <h1 class="h2 fw-bold mb-2">Browse Matches</h1>
+        <p class="mb-0">Explore public profiles from the RishtaConnect community.</p>
+    </header>
+
+    <section class="filter-panel p-4 p-lg-4 mb-4" aria-labelledby="filter-heading">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 section-title mb-0" id="filter-heading">Search &amp; filters</h2>
+            {% if has_active_filters %}
+                <span class="badge rounded-pill badge-soft">Filters active</span>
+            {% endif %}
+        </div>
+        <form method="get" action="{% url 'matchmaking:browse' %}">
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label" for="id_q">Search city, education or occupation</label>
+                    <input class="form-control" type="search" id="id_q" name="q"
+                           value="{{ search_query }}" placeholder="e.g. Lahore, engineer, MBA">
+                </div>
+                <div class="col-12 col-md-6 col-xl-4">
+                    <label class="form-label" for="id_gender">Gender</label>
+                    <select class="form-select" id="id_gender" name="gender">
+                        <option value="">Any gender</option>
+                        {% if filter_errors.gender %}
+                            <option value="{{ selected_gender }}" selected>
+                                Invalid selection: {{ selected_gender }}
+                            </option>
+                        {% endif %}
+                        {% for value, label in gender_choices %}
+                            <option value="{{ value }}"{% if selected_gender == value %} selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    {% if filter_errors.gender %}
+                        <div class="text-danger small mt-1">{{ filter_errors.gender }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-6 col-md-3 col-xl-2">
+                    <label class="form-label" for="id_min_age">Minimum age</label>
+                    <input class="form-control" type="number" min="0" max="120" id="id_min_age"
+                           name="min_age" value="{{ minimum_age_value }}" placeholder="Any">
+                    {% if filter_errors.min_age %}
+                        <div class="text-danger small mt-1">{{ filter_errors.min_age }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-6 col-md-3 col-xl-2">
+                    <label class="form-label" for="id_max_age">Maximum age</label>
+                    <input class="form-control" type="number" min="0" max="120" id="id_max_age"
+                           name="max_age" value="{{ maximum_age_value }}" placeholder="Any">
+                    {% if filter_errors.max_age %}
+                        <div class="text-danger small mt-1">{{ filter_errors.max_age }}</div>
+                    {% endif %}
+                    {% if filter_errors.age_range %}
+                        <div class="text-danger small mt-1">{{ filter_errors.age_range }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-12 col-md-6 col-xl-4">
+                    <label class="form-label" for="id_city">City</label>
+                    <input class="form-control" type="search" id="id_city" name="city"
+                           value="{{ city_filter }}" placeholder="Filter by city">
+                </div>
+                <div class="col-12 col-md-6 col-xl-4">
+                    <label class="form-label" for="id_marital_status">Marital status</label>
+                    <select class="form-select" id="id_marital_status" name="marital_status">
+                        <option value="">Any marital status</option>
+                        {% if filter_errors.marital_status %}
+                            <option value="{{ selected_marital_status }}" selected>
+                                Invalid selection: {{ selected_marital_status }}
+                            </option>
+                        {% endif %}
+                        {% for value, label in marital_status_choices %}
+                            <option value="{{ value }}"{% if selected_marital_status == value %} selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    {% if filter_errors.marital_status %}
+                        <div class="text-danger small mt-1">{{ filter_errors.marital_status }}</div>
+                    {% endif %}
+                </div>
+                <div class="col-12 col-md-6 col-xl-4">
+                    <label class="form-label" for="id_education">Education</label>
+                    <input class="form-control" type="search" id="id_education" name="education"
+                           value="{{ education_filter }}" placeholder="Filter by qualification">
+                </div>
+                <div class="col-12 d-flex flex-column flex-sm-row gap-2 pt-1">
+                    <button class="btn btn-brand px-4" type="submit">
+                        Apply Filters
+                    </button>
+                    <a class="btn btn-outline-secondary" href="{% url 'matchmaking:browse' %}">
+                        Clear Filters
+                    </a>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 section-title mb-0">Profiles</h2>
+        <span class="small text-secondary">
+            {{ page_obj.paginator.count }} result{{ page_obj.paginator.count|pluralize }}
+        </span>
+    </div>
+
+    {% if profiles %}
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-4">
+            {% for profile in profiles %}
+                <div class="col">
+                    <article class="card match-card">
+                        <div class="profile-photo">
+                            {% if profile.profile_picture %}
+                                <img src="{{ profile.profile_picture.url }}"
+                                     alt="{{ profile.user.username }}'s profile picture"
+                                     class="profile-image"
+                                     onerror="this.hidden = true; this.parentElement.querySelector('.profile-placeholder').classList.remove('d-none');">
+                            {% endif %}
+                            <div class="profile-placeholder{% if profile.profile_picture %} d-none{% endif %}"
+                                 aria-hidden="true">
+                                {{ profile.user.username|first|upper }}
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                                <div>
+                                    <h2 class="h5 fw-bold mb-1">{{ profile.user.username }}</h2>
+                                    <p class="text-secondary small mb-0">
+                                        {{ profile.city }}{% if profile.city and profile.country %}, {% endif %}{{ profile.country }}
+                                    </p>
+                                </div>
+                                <span class="badge rounded-pill badge-soft">
+                                    {% if profile.age is not None %}{{ profile.age }} yrs{% else %}Age unavailable{% endif %}
+                                </span>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <div class="detail-label">Gender</div>
+                                    <div class="detail-value">{{ profile.get_gender_display|default:"Not provided" }}</div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="detail-label">Marital status</div>
+                                    <div class="detail-value">{{ profile.get_marital_status_display|default:"Not provided" }}</div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="detail-label">Education</div>
+                                    <div class="detail-value">{{ profile.education|default:"Not provided" }}</div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="detail-label">Occupation</div>
+                                    <div class="detail-value">{{ profile.occupation|default:"Not provided" }}</div>
+                                </div>
+                            </div>
+                            <a class="btn btn-brand w-100 mt-4"
+                               href="{% url 'matchmaking:profile_detail' profile.pk %}{% if browse_query %}?{{ browse_query }}{% endif %}">
+                                View Profile
+                            </a>
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+        {% if page_obj.paginator.num_pages > 1 %}
+            <nav class="mt-4" aria-label="Profile results pages">
+                <ul class="pagination justify-content-center flex-wrap">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">
+                                Previous
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                    {% endif %}
+                    {% for page_number in page_obj.paginator.page_range %}
+                        <li class="page-item{% if page_obj.number == page_number %} active{% endif %}">
+                            <a class="page-link"
+                               href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_number }}"
+                               {% if page_obj.number == page_number %}aria-current="page"{% endif %}>
+                                {{ page_number }}
+                            </a>
+                        </li>
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">
+                                Next
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">Next</span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <section class="empty-state text-center p-5">
+            <div class="profile-placeholder mx-auto mb-4" aria-hidden="true">♡</div>
+            {% if has_active_filters %}
+                <h2 class="h4 fw-bold">No profiles match your search.</h2>
+                <p class="text-secondary mb-0">Try changing your filters.</p>
+            {% else %}
+                <h2 class="h4 fw-bold">No matches available right now.</h2>
+                <p class="text-secondary mb-0">Please check again later.</p>
+            {% endif %}
+        </section>
+    {% endif %}
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

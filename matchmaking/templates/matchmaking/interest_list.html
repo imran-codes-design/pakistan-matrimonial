@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ list_title }} | RishtaConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <style>
+        :root {
+            --rc-pink: #a20d65;
+            --rc-purple: #7136a3;
+            --rc-ink: #29243b;
+            --rc-muted: #82798e;
+        }
+        body { background: #f8f5fa; color: var(--rc-ink); }
+        .navbar { background: #fff; box-shadow: 0 2px 14px rgba(40, 20, 60, .06); }
+        .brand { color: var(--rc-pink); font-size: 1.35rem; font-weight: 800; }
+        .brand:hover { color: var(--rc-purple); }
+        .page-heading {
+            color: #fff;
+            background: linear-gradient(120deg, var(--rc-pink), var(--rc-purple));
+            border-radius: 18px;
+        }
+        .interest-card {
+            height: 100%;
+            border: 0;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 5px 25px rgba(40, 20, 60, .07);
+        }
+        .member-photo {
+            display: flex;
+            width: 84px;
+            height: 84px;
+            flex: 0 0 84px;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 3px solid #f2e7f5;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f8e9f1, #eee5f6);
+            color: var(--rc-pink);
+            font-size: 1.8rem;
+            font-weight: 750;
+        }
+        .member-image { width: 100%; height: 100%; object-fit: cover; }
+        .member-placeholder {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            align-items: center;
+            justify-content: center;
+        }
+        .member-details { color: var(--rc-muted); font-size: .9rem; }
+        .status-pending { color: #7a5100; background: #fff1c7; }
+        .status-accepted { color: #146c43; background: #d7f0e2; }
+        .status-rejected { color: #842029; background: #f8d7da; }
+        .empty-state {
+            border: 1px dashed #d9c9e2;
+            border-radius: 18px;
+            background: #fff;
+        }
+        .btn-brand { color: #fff; background: var(--rc-pink); border-color: var(--rc-pink); }
+        .btn-brand:hover { color: #fff; background: #79094b; border-color: #79094b; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand brand" href="{% url 'core:home' %}">♡ RishtaConnect</a>
+        <div class="ms-auto d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'dashboard:home' %}">Dashboard</a>
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'matchmaking:browse' %}">Browse Matches</a>
+            <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-4 py-lg-5">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                 role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"
+                        aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <header class="page-heading p-4 p-md-5 mb-4">
+        <p class="text-white-50 text-uppercase small fw-semibold mb-2">Your connections</p>
+        <h1 class="h2 fw-bold mb-2">{{ list_title }}</h1>
+        <p class="mb-0">{{ list_description }}</p>
+    </header>
+
+    {% if interests %}
+        <div class="row row-cols-1 row-cols-lg-2 g-4">
+            {% for interest in interests %}
+                <div class="col">
+                    <article class="card interest-card">
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <div class="member-photo">
+                                    {% if interest.member_profile and interest.member_profile.profile_picture %}
+                                        <img src="{{ interest.member_profile.profile_picture.url }}"
+                                             alt="{{ interest.member_username }}'s profile picture"
+                                             class="member-image"
+                                             onerror="this.hidden = true; this.parentElement.querySelector('.member-placeholder').classList.remove('d-none');">
+                                    {% endif %}
+                                    <div class="member-placeholder{% if interest.member_profile and interest.member_profile.profile_picture %} d-none{% endif %}"
+                                         aria-hidden="true">
+                                        {{ interest.member_username|first|upper }}
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h2 class="h5 fw-bold mb-1">{{ interest.member_username }}</h2>
+                                    <div class="member-details">
+                                        {% if interest.member_profile %}
+                                            {{ interest.member_profile.city|default:"City not provided" }}
+                                            {% if interest.member_profile.age is not None %}
+                                                &middot; {{ interest.member_profile.age }} years old
+                                            {% endif %}
+                                        {% else %}
+                                            Profile unavailable
+                                        {% endif %}
+                                    </div>
+                                    <div class="small text-secondary mt-1">
+                                        Request date: {{ interest.created_at|date:"d M Y" }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                <span class="badge rounded-pill status-{{ interest.status }} px-3 py-2">
+                                    {{ interest.get_status_display }}
+                                </span>
+                                {% if list_type == 'received' and interest.status == 'pending' %}
+                                    <form method="post"
+                                          action="{% url 'matchmaking:respond_interest' interest.pk %}"
+                                          class="d-flex flex-wrap gap-2"
+                                          onsubmit="return confirm('Confirm your response to this interest request?');">
+                                        {% csrf_token %}
+                                        <button class="btn btn-brand btn-sm" type="submit"
+                                                name="action" value="accept">
+                                            Accept
+                                        </button>
+                                        <button class="btn btn-outline-danger btn-sm" type="submit"
+                                                name="action" value="reject">
+                                            Reject
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <section class="empty-state text-center p-5">
+            <h2 class="h4 fw-bold">{{ empty_message }}</h2>
+            <p class="text-secondary mb-0">
+                {% if list_type == 'received' %}
+                    When someone sends you an interest request, it will appear here.
+                {% else %}
+                    Browse public profiles and send an interest request to someone you like.
+                {% endif %}
+            </p>
+            {% if list_type == 'sent' %}
+                <a class="btn btn-brand mt-3" href="{% url 'matchmaking:browse' %}">Browse Matches</a>
+            {% endif %}
+        </section>
+    {% endif %}
+</main>
+</body>
+</html>

@@ -1,0 +1,30 @@
+
+# Virtual environment
+venv/
+env/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Django database (local development)
+db.sqlite3
+*.sqlite3
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# User-uploaded files and private profile photos
+media/
+
+# Static collected files
+staticfiles/
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

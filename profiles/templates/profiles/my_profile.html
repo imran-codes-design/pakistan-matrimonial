@@ -1,0 +1,230 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | RishtaConnect</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f8f5fa;
+            color: #29243b;
+        }
+
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 12px rgba(0,0,0,.05);
+        }
+
+        .brand {
+            color: #a20d65;
+            font-weight: 800;
+            font-size: 23px;
+        }
+
+        .profile-card {
+            background: white;
+            border: none;
+            border-radius: 18px;
+            box-shadow: 0 5px 25px rgba(40, 20, 60, .07);
+        }
+
+        .profile-header {
+            background: linear-gradient(120deg, #a20d65, #7136a3);
+            color: white;
+            padding: 30px;
+            border-radius: 18px 18px 0 0;
+        }
+
+        .profile-image {
+            width: 145px;
+            height: 145px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 5px solid white;
+        }
+
+        .detail-label {
+            color: #82798e;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .section-title {
+            color: #8e145f;
+            font-weight: 700;
+        }
+
+        .btn-primary-custom {
+            background: #a20d65;
+            color: white;
+            border: none;
+        }
+
+        .btn-primary-custom:hover {
+            background: #79094b;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand brand" href="{% url 'core:home' %}">
+            ♡ RishtaConnect
+        </a>
+
+        <div class="ms-auto d-flex gap-2">
+            <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary">
+                Dashboard
+            </a>
+            <a href="{% url 'profiles:edit' %}" class="btn btn-primary-custom">
+                Edit Profile
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+
+            <div class="card profile-card">
+
+                <div class="profile-header text-center">
+
+                    <img
+                        src="{{ profile.profile_picture.url }}"
+                        alt="Profile picture"
+                        class="profile-image mb-3"
+                    >
+
+                    <h2 class="fw-bold mb-1">
+                        {{ profile.user.username }}
+                    </h2>
+
+                    <p class="mb-0">
+                        {{ profile.city }}, {{ profile.country }}
+                    </p>
+
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="section-title mb-0">
+                            Personal Information
+                        </h4>
+                    </div>
+
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+                            <div class="detail-label">Gender</div>
+                            <div class="detail-value">
+                                {{ profile.get_gender_display }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="detail-label">Date of Birth</div>
+                            <div class="detail-value">
+                                {{ profile.date_of_birth|date:"d M Y" }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="detail-label">Marital Status</div>
+                            <div class="detail-value">
+                                {{ profile.get_marital_status_display }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="detail-label">Location</div>
+                            <div class="detail-value">
+                                {{ profile.city }}, {{ profile.country }}
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h4 class="section-title mb-4">
+                        Education & Career
+                    </h4>
+
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+                            <div class="detail-label">Education</div>
+                            <div class="detail-value">
+                                {{ profile.education }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="detail-label">Occupation</div>
+                            <div class="detail-value">
+                                {{ profile.occupation }}
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h4 class="section-title mb-3">
+                        About Me
+                    </h4>
+
+                    <p class="text-secondary">
+                        {{ profile.about|linebreaksbr }}
+                    </p>
+
+                    <hr class="my-4">
+
+                    <div class="row g-3 text-secondary small">
+                        <div class="col-md-6">
+                            Profile created:
+                            {{ profile.created_at|date:"d M Y" }}
+                        </div>
+
+                        <div class="col-md-6">
+                            Last updated:
+                            {{ profile.updated_at|date:"d M Y" }}
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <a href="{% url 'dashboard:home' %}"
+                           class="btn btn-primary-custom px-4">
+                            Back to Dashboard
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

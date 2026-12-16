@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit Profile | RishtaConnect</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <style>
+        body { background: #f8f5fa; color: #29243b; }
+        .brand { color: #a20d65; font-weight: 800; }
+        .form-card { border: 0; border-radius: 18px; }
+        .form-card-header {
+            background: linear-gradient(120deg, #a20d65, #7136a3);
+            border-radius: 18px 18px 0 0;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar bg-white shadow-sm">
+    <div class="container">
+        <a class="navbar-brand brand" href="{% url 'core:home' %}">♡ RishtaConnect</a>
+        <a class="btn btn-outline-secondary" href="{% url 'dashboard:home' %}">Dashboard</a>
+    </div>
+</nav>
+<main class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card form-card shadow-sm">
+                <div class="card-header form-card-header text-white p-4">
+                    <h1 class="h3 mb-1">Edit Your Profile</h1>
+                    <p class="mb-0">Keep your matrimonial profile up to date.</p>
+                </div>
+                <div class="card-body p-4">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                        {% endif %}
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold" for="{{ field.id_for_label }}">
+                                    {{ field.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ field }}
+                                {% for error in field.errors %}
+                                    <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                        <div class="d-flex flex-column flex-sm-row gap-2">
+                            <button type="submit" class="btn btn-primary flex-grow-1">Save Changes</button>
+                            <a class="btn btn-outline-secondary" href="{% url 'profiles:my_profile' %}">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>
