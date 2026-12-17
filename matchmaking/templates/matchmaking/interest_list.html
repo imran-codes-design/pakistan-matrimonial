@@ -56,6 +56,11 @@
         .status-pending { color: #7a5100; background: #fff1c7; }
         .status-accepted { color: #146c43; background: #d7f0e2; }
         .status-rejected { color: #842029; background: #f8d7da; }
+        .contact-panel {
+            border: 1px solid #eadcf0;
+            border-radius: 12px;
+            background: #fcf9fd;
+        }
         .empty-state {
             border: 1px dashed #d9c9e2;
             border-radius: 18px;
@@ -156,6 +161,22 @@
                                     </form>
                                 {% endif %}
                             </div>
+                            {% if interest.contact_access %}
+                                <section class="contact-panel p-3 mt-3"
+                                         aria-label="Contact details">
+                                    <h3 class="h6 fw-bold mb-2">Contact Details</h3>
+                                    {% if interest.contact_phone %}
+                                        <a class="fw-semibold text-decoration-none"
+                                           href="tel:{{ interest.contact_phone }}">
+                                            {{ interest.contact_phone }}
+                                        </a>
+                                    {% else %}
+                                        <p class="text-secondary small mb-0">
+                                            Phone number has not been provided.
+                                        </p>
+                                    {% endif %}
+                                </section>
+                            {% endif %}
                         </div>
                     </article>
                 </div>

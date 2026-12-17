@@ -774,6 +774,20 @@ class InterestRequestTests(TestCase):
         self.assertEqual(response.status_code, 405)
         self.assertEqual(interest.status, InterestRequest.Status.PENDING)
 
+    def test_accept_and_reject_forms_are_csrf_protected(self):
+        interest = self.create_interest()
+        csrf_client = Client(enforce_csrf_checks=True)
+        csrf_client.force_login(self.receiver)
+
+        response = csrf_client.post(
+            self.respond_url(interest),
+            {'action': 'accept'},
+        )
+
+        interest.refresh_from_db()
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(interest.status, InterestRequest.Status.PENDING)
+
     def test_detail_shows_send_button_and_existing_incoming_interest(self):
         self.create_profile(self.sender)
         receiver_profile = self.create_profile(self.receiver)
@@ -818,3 +832,169 @@ class InterestRequestTests(TestCase):
 
         self.assertContains(response, reverse('matchmaking:sent_interests'))
         self.assertContains(response, reverse('matchmaking:received_interests'))
+
+    def test_pending_request_hides_phone_completely_on_profile_detail(self):
+        self.create_profile(self.sender)
+        receiver_profile = self.create_profile(self.receiver)
+        self.create_interest()
+        self.client.force_login(self.sender)
+
+        response = self.client.get(
+            reverse('matchmaking:profile_detail', args=(receiver_profile.pk,)),
+            follow=True,
+        )
+
+        self.assertContains(
+            response,
+            'Contact information is hidden until the interest request is accepted.',
+        )
+        self.assertNotContains(response, self.receiver.phone_number)
+        self.assertNotContains(response, self.receiver.email)
+        self.assertNotContains(response, f'tel:{self.receiver.phone_number}')
+        self.assertNotContains(response, f'data-phone="{self.receiver.phone_number}"')
+
+    def test_rejected_request_does_not_grant_contact_access(self):
+        self.create_profile(self.sender)
+        receiver_profile = self.create_profile(self.receiver)
+        self.create_interest(status=InterestRequest.Status.REJECTED)
+        self.client.force_login(self.sender)
+
+        response = self.client.get(
+            reverse('matchmaking:profile_detail', args=(receiver_profile.pk,)),
+        )
+
+        self.assertNotContains(response, self.receiver.phone_number)
+        self.assertNotContains(response, f'tel:{self.receiver.phone_number}')
+        self.assertContains(
+            response,
+            'Contact information is hidden until the interest request is accepted.',
+        )
+
+    def test_accepted_request_grants_sender_access_to_receiver_phone(self):
+        self.create_profile(self.sender)
+        receiver_profile = self.create_profile(self.receiver)
+        self.create_interest(status=InterestRequest.Status.ACCEPTED)
+        self.client.force_login(self.sender)
+
+        response = self.client.get(
+            reverse('matchmaking:profile_detail', args=(receiver_profile.pk,)),
+        )
+
+        self.assertContains(response, 'Contact access is enabled')
+        self.assertContains(response, self.receiver.phone_number)
+        self.assertContains(response, f'tel:{self.receiver.phone_number}')
+        self.assertNotContains(response, self.receiver.email)
+
+    def test_accepted_request_grants_receiver_access_to_sender_phone(self):
+        sender_profile = self.create_profile(self.sender)
+        self.create_profile(self.receiver)
+        self.create_interest(status=InterestRequest.Status.ACCEPTED)
+        self.client.force_login(self.receiver)
+
+        response = self.client.get(
+            reverse('matchmaking:profile_detail', args=(sender_profile.pk,)),
+        )
+
+        self.assertContains(response, self.sender.phone_number)
+        self.assertContains(response, f'tel:{self.sender.phone_number}')
+        self.assertNotContains(response, self.sender.email)
+
+    def test_accepted_request_between_others_does_not_grant_access(self):
+        sender_profile = self.create_profile(self.sender)
+        receiver_profile = self.create_profile(self.receiver)
+        self.create_profile(self.other_user)
+        self.create_interest(status=InterestRequest.Status.ACCEPTED)
+        self.client.force_login(self.other_user)
+
+        for profile in (sender_profile, receiver_profile):
+            with self.subTest(profile=profile.user.username):
+                response = self.client.get(
+                    reverse('matchmaking:profile_detail', args=(profile.pk,)),
+                )
+                self.assertContains(
+                    response,
+                    'Contact information is hidden until the interest request is accepted.',
+                )
+                self.assertNotContains(response, self.sender.phone_number)
+                self.assertNotContains(response, self.receiver.phone_number)
+
+    def test_anonymous_user_cannot_access_contact_information(self):
+        self.create_profile(self.sender)
+        receiver_profile = self.create_profile(self.receiver)
+        self.create_interest(status=InterestRequest.Status.ACCEPTED)
+
+        response = self.client.get(
+            reverse('matchmaking:profile_detail', args=(receiver_profile.pk,)),
+            follow=True,
+        )
+
+        self.assertRedirects(
+            response,
+            f'{reverse("accounts:login")}?next={reverse("matchmaking:profile_detail", args=(receiver_profile.pk,))}',
+        )
+        self.assertNotContains(response, self.receiver.phone_number)
+
+    def test_accepted_request_with_missing_phone_displays_safe_message(self):
+        self.receiver.phone_number = ''
+        self.receiver.save(update_fields=['phone_number'])
+        self.create_profile(self.sender)
+        receiver_profile = self.create_profile(self.receiver)
+        self.create_interest(status=InterestRequest.Status.ACCEPTED)
+        self.client.force_login(self.sender)
+
+        response = self.client.get(
+            reverse('matchmaking:profile_detail', args=(receiver_profile.pk,)),
+            follow=True,
+        )
+
+        self.assertContains(response, 'Phone number has not been provided.')
+        self.assertNotContains(response, 'tel:')
+
+    def test_accepted_interest_lists_show_phone_only_to_participants(self):
+        self.create_profile(self.sender)
+        self.create_profile(self.receiver)
+        self.create_interest(status=InterestRequest.Status.ACCEPTED)
+        self.client.force_login(self.sender)
+        sent_response = self.client.get(reverse('matchmaking:sent_interests'))
+
+        self.client.force_login(self.receiver)
+        received_response = self.client.get(reverse('matchmaking:received_interests'))
+
+        self.assertContains(sent_response, 'Contact Details')
+        self.assertContains(sent_response, self.receiver.phone_number)
+        self.assertContains(sent_response, f'tel:{self.receiver.phone_number}')
+        self.assertContains(received_response, 'Contact Details')
+        self.assertContains(received_response, self.sender.phone_number)
+        self.assertContains(received_response, f'tel:{self.sender.phone_number}')
+        for response in (sent_response, received_response):
+            self.assertNotContains(response, self.sender.email)
+            self.assertNotContains(response, self.receiver.email)
+
+    def test_pending_and_rejected_interest_lists_do_not_show_phone_numbers(self):
+        self.create_profile(self.sender)
+        self.create_profile(self.receiver)
+        pending = self.create_interest()
+        rejected = self.create_interest(sender=self.other_user, receiver=self.receiver,
+                                        status=InterestRequest.Status.REJECTED)
+        self.client.force_login(self.receiver)
+
+        response = self.client.get(reverse('matchmaking:received_interests'))
+
+        self.assertNotContains(response, self.sender.phone_number)
+        self.assertNotContains(response, self.other_user.phone_number)
+        self.assertNotContains(response, f'tel:{self.sender.phone_number}')
+        self.assertNotContains(response, f'tel:{self.other_user.phone_number}')
+        self.assertEqual(pending.status, InterestRequest.Status.PENDING)
+        self.assertEqual(rejected.status, InterestRequest.Status.REJECTED)
+
+    def test_private_profile_no_longer_exposes_contact_from_interest_list(self):
+        self.create_profile(self.sender, is_public=False)
+        self.create_profile(self.receiver)
+        self.create_interest(status=InterestRequest.Status.ACCEPTED)
+        self.client.force_login(self.receiver)
+
+        response = self.client.get(reverse('matchmaking:received_interests'))
+
+        self.assertNotContains(response, self.sender.phone_number)
+        self.assertNotContains(response, 'sender City')
+        self.assertContains(response, 'Profile unavailable')

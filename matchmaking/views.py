@@ -11,6 +11,7 @@ from django.views.decorators.http import require_POST
 from profiles.models import Profile
 from profiles.utils import profile_completion
 from .models import InterestRequest
+from .services import get_authorized_contact_phone
 
 
 RESULTS_PER_PAGE = 12
@@ -89,7 +90,10 @@ def _prepare_interest_requests(interest_requests, member_relation):
     member_ids = [getattr(item, f'{member_relation}_id') for item in interest_requests]
     member_profiles = {
         profile.user_id: profile
-        for profile in Profile.objects.filter(user_id__in=member_ids).only(
+        for profile in Profile.objects.filter(
+            user_id__in=member_ids,
+            is_public=True,
+        ).only(
             'id',
             'user_id',
             'profile_picture',
@@ -109,6 +113,10 @@ def _prepare_interest_requests(interest_requests, member_relation):
                 item.member_profile.date_of_birth,
                 today,
             )
+        item.contact_access, item.contact_phone = get_authorized_contact_phone(
+            item.receiver if member_relation == 'sender' else item.sender,
+            getattr(item, member_relation),
+        ) if item.status == InterestRequest.Status.ACCEPTED else (False, None)
 
     return interest_requests
 
@@ -286,6 +294,10 @@ def profile_detail(request, pk):
         ),
         None,
     )
+    contact_access, contact_phone = get_authorized_contact_phone(
+        request.user,
+        profile.user,
+    )
 
     return render(
         request,
@@ -295,6 +307,8 @@ def profile_detail(request, pk):
             'browse_query': _browse_query(request),
             'outgoing_interest': outgoing_interest,
             'incoming_interest': incoming_interest,
+            'contact_access': contact_access,
+            'contact_phone': contact_phone,
         },
     )
 

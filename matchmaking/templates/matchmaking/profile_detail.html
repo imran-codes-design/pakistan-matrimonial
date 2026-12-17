@@ -67,6 +67,11 @@
         .btn-outline-brand { color: var(--rc-pink); border-color: var(--rc-pink); }
         .btn-outline-brand:hover { color: #fff; background: var(--rc-pink); }
         .about-content { line-height: 1.8; overflow-wrap: anywhere; }
+        .contact-panel {
+            border: 1px solid #eadcf0;
+            border-radius: 14px;
+            background: #fcf9fd;
+        }
         @media (max-width: 575.98px) {
             .profile-photo { width: 136px; height: 136px; }
         }
@@ -242,6 +247,29 @@
                                 Last updated: {{ profile.updated_at|date:"d M Y" }}
                             </div>
                         </div>
+                    </section>
+
+                    <hr class="my-4">
+
+                    <section class="contact-panel p-4" aria-labelledby="contact-heading">
+                        <h2 class="h5 section-title mb-2" id="contact-heading">
+                            Contact Information
+                        </h2>
+                        {% if contact_access %}
+                            <p class="small text-success fw-semibold mb-2">
+                                Contact access is enabled for your accepted interest request.
+                            </p>
+                            {% if contact_phone %}
+                                <a class="fs-5 fw-semibold text-decoration-none"
+                                   href="tel:{{ contact_phone }}">{{ contact_phone }}</a>
+                            {% else %}
+                                <p class="text-secondary mb-0">Phone number has not been provided.</p>
+                            {% endif %}
+                        {% else %}
+                            <p class="text-secondary mb-0">
+                                Contact information is hidden until the interest request is accepted.
+                            </p>
+                        {% endif %}
                     </section>
 
                     <div class="mt-4">
