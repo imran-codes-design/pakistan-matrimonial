@@ -1,29 +1,357 @@
-
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RishtaConnect</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+          content="Discover meaningful matrimonial connections with RishtaConnect, a thoughtful platform for your next chapter.">
+    <meta name="theme-color" content="#fbf8fc">
+    <title>RishtaConnect | A more thoughtful way to meet</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link href="{% static 'core/css/home.css' %}" rel="stylesheet">
 </head>
 <body>
-    <nav class="navbar navbar-dark bg-dark">
-        <div class="container">
-            <a class="navbar-brand" href="/">RishtaConnect</a>
-            <div>
-                <a href="{% url 'accounts:login' %}" class="btn btn-outline-light">Login</a>
-                <a href="{% url 'accounts:register' %}" class="btn btn-primary">Register</a>
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<nav class="navbar navbar-expand-lg site-nav" aria-label="Main navigation">
+    <div class="container">
+        <a class="navbar-brand brand-mark" href="{% url 'core:home' %}" aria-label="RishtaConnect home">
+            <span class="brand-symbol" aria-hidden="true">r</span>
+            <span>Rishta<span class="brand-light">Connect</span></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#mainNavigation" aria-controls="mainNavigation"
+                aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNavigation">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="{% url 'core:home' %}">Home</a>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="#about-us">About Us</a></li>
+                <li class="nav-item"><a class="nav-link" href="#how-it-works">How It Works</a></li>
+            </ul>
+            <div class="nav-actions d-flex flex-column flex-lg-row gap-2">
+                {% if user.is_authenticated %}
+                    <a class="btn btn-nav-quiet" href="{% url 'dashboard:home' %}">Dashboard</a>
+                    <form method="post" action="{% url 'accounts:logout' %}">
+                        {% csrf_token %}
+                        <button class="btn btn-nav-primary w-100" type="submit">Logout</button>
+                    </form>
+                {% else %}
+                    <a class="btn btn-nav-quiet" href="{% url 'accounts:login' %}">Login</a>
+                    <a class="btn btn-nav-primary" href="{% url 'accounts:register' %}">Register</a>
+                {% endif %}
             </div>
         </div>
-    </nav>
+    </div>
+</nav>
 
-    <main class="container text-center py-5">
-        <h1>Welcome to RishtaConnect</h1>
-        <p class="lead">A platform to find meaningful connections.</p>
-        <a href="{% url 'accounts:register' %}" class="btn btn-primary">
-            Create Your Account
-        </a>
-    </main>
+<main id="main-content">
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center g-4 g-lg-5">
+                <div class="col-lg-6 hero-copy">
+                    <div class="eyebrow">
+                        <span class="eyebrow-line"></span>
+                        MADE FOR MEANINGFUL BEGINNINGS
+                    </div>
+                    <h1>Your journey to a <span>beautiful relationship</span> starts here.</h1>
+                    <p class="hero-description">
+                        Discover meaningful connections, find your compatible life partner,
+                        and begin your journey towards a beautiful future.
+                    </p>
+                    <div class="d-flex flex-column flex-sm-row gap-3 hero-actions">
+                        <a class="btn btn-primary-cta"
+                           href="{% if user.is_authenticated %}{% url 'matchmaking:browse' %}{% else %}{% url 'accounts:login' %}{% endif %}">
+                            Find Your Match
+                            <span aria-hidden="true">→</span>
+                        </a>
+                        <a class="btn btn-secondary-cta" href="{% url 'accounts:register' %}">
+                            Create Free Account
+                        </a>
+                    </div>
+                    <div class="hero-note">
+                        <span class="note-mark" aria-hidden="true">✦</span>
+                        A thoughtful first step, at your own pace.
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="hero-art-wrap">
+                        <div class="hero-art-frame">
+                            <img class="hero-art"
+                                 src="{% static 'core/images/couples.jpg' %}"
+                                 alt="Illustration of a Pakistani bride and groom seated together on a wedding sofa, surrounded by flowers">
+                            <div class="art-caption">
+                                <span class="caption-icon" aria-hidden="true">♡</span>
+                                <span>
+                                    <strong>Rooted in tradition</strong>
+                                    <small>Open to your own story</small>
+                                </span>
+                            </div>
+                        </div>
+                        <span class="hero-sparkle sparkle-one" aria-hidden="true">✦</span>
+                        <span class="hero-sparkle sparkle-two" aria-hidden="true">✧</span>
+                        <div class="hero-art-note">
+                            <span class="note-dot"></span>
+                            Your next chapter begins with a hello.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="intro-strip" aria-label="Our approach">
+        <div class="container">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-4 intro-label">A thoughtful way to find your person</div>
+                <div class="col-md-8">
+                    <p class="mb-0">
+                        Built around meaningful profiles, personal choice, and connection
+                        that begins with respect.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-space" id="about-us">
+        <div class="container">
+            <div class="section-heading text-center mx-auto">
+                <span class="section-kicker">A LITTLE MORE PERSONAL</span>
+                <h2>Connection, with <span>care at its heart.</span></h2>
+                <p>
+                    RishtaConnect brings the familiar values of Pakistani matchmaking
+                    into a considered, easy-to-use online experience.
+                </p>
+            </div>
+
+            <div class="row g-3 g-lg-4 feature-grid">
+                <div class="col-sm-6 col-xl-3">
+                    <article class="feature-card">
+                        <div class="feature-icon icon-rose" aria-hidden="true">
+                            <svg viewBox="0 0 32 32" fill="none">
+                                <path d="M16 27s-11-6.4-11-14a6 6 0 0 1 11-3.2A6 6 0 0 1 27 13c0 7.6-11 14-11 14Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                                <path d="M11 16h3l1.5-3 2.5 6 1.5-3H22" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <h3>Privacy first</h3>
+                        <p>Your personal information remains protected.</p>
+                    </article>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <article class="feature-card">
+                        <div class="feature-icon icon-lilac" aria-hidden="true">
+                            <svg viewBox="0 0 32 32" fill="none">
+                                <circle cx="13" cy="11" r="4" stroke="currentColor" stroke-width="1.7"/>
+                                <path d="M5 25c.7-4.1 3.3-6.2 8-6.2 2.2 0 4 .5 5.2 1.5M21 7.5a4 4 0 0 1 0 7.5M21 19c3.4.4 5.3 2.4 6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <h3>Meaningful connections</h3>
+                        <p>Discover profiles shaped by compatibility and preferences.</p>
+                    </article>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <article class="feature-card">
+                        <div class="feature-icon icon-gold" aria-hidden="true">
+                            <svg viewBox="0 0 32 32" fill="none">
+                                <path d="M16 4 26 8v7c0 6.1-4.2 10.2-10 13-5.8-2.8-10-6.9-10-13V8l10-4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                                <path d="m11.5 15.5 3 3 6-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <h3>A secure platform</h3>
+                        <p>Access profile discovery and interactions through your account.</p>
+                    </article>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <article class="feature-card">
+                        <div class="feature-icon icon-plum" aria-hidden="true">
+                            <svg viewBox="0 0 32 32" fill="none">
+                                <rect x="5" y="5" width="22" height="22" rx="5" stroke="currentColor" stroke-width="1.7"/>
+                                <path d="M11 12h10M11 16h10M11 20h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                                <circle cx="23" cy="22" r="4" fill="currentColor"/>
+                                <path d="m21.5 22 1 1 2-2" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <h3>Simple by design</h3>
+                        <p>A clear, convenient journey from profile to conversation.</p>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="steps-section section-space" id="how-it-works">
+        <div class="container">
+            <div class="section-heading text-center mx-auto">
+                <span class="section-kicker">YOUR JOURNEY</span>
+                <h2>Four steps to a <span>new beginning.</span></h2>
+                <p>Take things at your own pace. Your story is yours to shape.</p>
+            </div>
+            <div class="row g-4 steps-row">
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <article class="step-card">
+                        <div class="step-number">01</div>
+                        <span class="step-rule"></span>
+                        <h3>Create your account</h3>
+                        <p>Join RishtaConnect and start your journey in a few simple steps.</p>
+                    </article>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <article class="step-card">
+                        <div class="step-number">02</div>
+                        <span class="step-rule"></span>
+                        <h3>Build your profile</h3>
+                        <p>Share what matters to you and introduce yourself in your own words.</p>
+                    </article>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <article class="step-card">
+                        <div class="step-number">03</div>
+                        <span class="step-rule"></span>
+                        <h3>Explore profiles</h3>
+                        <p>Browse public profiles and use filters to focus your search.</p>
+                    </article>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <article class="step-card">
+                        <div class="step-number">04</div>
+                        <span class="step-rule"></span>
+                        <h3>Send interest</h3>
+                        <p>Express interest and connect when both people are ready.</p>
+                    </article>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="privacy-section section-space" aria-labelledby="privacy-title">
+        <div class="container">
+            <div class="row align-items-center g-4 g-lg-5">
+                <div class="col-lg-5">
+                    <div class="privacy-photo-wrap">
+                        <img class="privacy-photo"
+                             src="{% static 'core/images/hero-couple.jpg' %}"
+                             alt="Pakistani bride in traditional red attire and groom in a sherwani seated together at their wedding"
+                             loading="lazy"
+                             decoding="async">
+                        <div class="privacy-badge">
+                            <span class="privacy-badge-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none">
+                                    <path d="M12 3 20 6v5.5c0 5-3.4 8.3-8 10.5-4.6-2.2-8-5.5-8-10.5V6l8-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                                    <path d="m8.5 12 2.2 2.2 4.8-4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </span>
+                            <span>Your Privacy Matters</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <span class="section-kicker">RESPECT YOUR PRIVACY</span>
+                    <h2 id="privacy-title">A little more <span>peace of mind.</span></h2>
+                    <p class="privacy-lead">
+                        Your personal details belong to you. We keep important interactions
+                        behind clear account and consent steps.
+                    </p>
+                    <ul class="privacy-list">
+                        <li>
+                            <span class="check-mark" aria-hidden="true">✓</span>
+                            <span><strong>Member-only browsing</strong> — sign in and complete your profile to browse matches.</span>
+                        </li>
+                        <li>
+                            <span class="check-mark" aria-hidden="true">✓</span>
+                            <span><strong>You control visibility</strong> — choose whether your matrimonial profile is public.</span>
+                        </li>
+                        <li>
+                            <span class="check-mark" aria-hidden="true">✓</span>
+                            <span><strong>Contact is shared by consent</strong> — phone details are available to both members only after an interest request is accepted.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="stories-section section-space" aria-labelledby="stories-title">
+        <div class="container">
+            <div class="stories-panel">
+                <div class="stories-decoration" aria-hidden="true">“</div>
+                <span class="section-kicker">REAL STORIES, WHEN THEY’RE READY</span>
+                <h2 id="stories-title">Every meaningful connection has a story.</h2>
+                <p>
+                    We’re making space for genuine RishtaConnect experiences.
+                    When members choose to share their stories, you’ll find them here.
+                </p>
+                <span class="stories-note"><span class="note-dot"></span> No stories shared yet</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="final-cta-section">
+        <div class="container">
+            <div class="final-cta">
+                <div class="cta-flower flower-left" aria-hidden="true">✿</div>
+                <div class="cta-flower flower-right" aria-hidden="true">✧</div>
+                <span class="section-kicker">YOUR NEXT CHAPTER AWAITS</span>
+                <h2>Your new beginning could start today.</h2>
+                <p>Create your profile and take the first step towards finding your life partner.</p>
+                <a class="btn btn-cta-light" href="{% url 'accounts:register' %}">
+                    Join RishtaConnect <span aria-hidden="true">→</span>
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <a class="navbar-brand brand-mark footer-brand" href="{% url 'core:home' %}">
+                    <span class="brand-symbol" aria-hidden="true">r</span>
+                    <span>Rishta<span class="brand-light">Connect</span></span>
+                </a>
+                <p class="footer-description">
+                    A thoughtful space for meaningful connections and the next chapter
+                    of your story.
+                </p>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h2 class="footer-heading">Explore</h2>
+                <ul class="footer-links">
+                    <li><a href="{% url 'core:home' %}">Home</a></li>
+                    <li><a href="#about-us">About Us</a></li>
+                    <li><a href="#how-it-works">How It Works</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h2 class="footer-heading">Your account</h2>
+                <ul class="footer-links">
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'dashboard:home' %}">Dashboard</a></li>
+                        <li><a href="{% url 'matchmaking:browse' %}">Browse Matches</a></li>
+                    {% else %}
+                        <li><a href="{% url 'accounts:login' %}">Login</a></li>
+                        <li><a href="{% url 'accounts:register' %}">Create an account</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+            <div class="col-lg-3 footer-signoff">
+                <span class="footer-heart" aria-hidden="true">♡</span>
+                <p>Here’s to finding what feels right.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© {% now "Y" %} RishtaConnect. All rights reserved.</span>
+            <span>Made for meaningful beginnings.</span>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
